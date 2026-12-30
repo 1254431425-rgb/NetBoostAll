@@ -196,6 +196,12 @@ case "$1" in
   watch_start) watch_start ;;
   watch_stop) watch_stop ;;
   status_json) status_json ;;
+  apps)
+    cat "$MODDIR/appcache.tsv" 2>/dev/null
+    ;;
+  traffic)
+    "$BUSYBOX" base64 /data/system/SlaBase.db 2>/dev/null | tr -d '\n'
+    ;;
   list) read_current | tr ',' '\n' ;;
   restore)
     if [ -f "$BACKUP_DIR/original.txt" ]; then
