@@ -186,9 +186,13 @@ case "$1" in
   apply)
     MODE="${2:-user}"
     if wait_ready; then do_backup; main "$MODE"; else log "not ready"; exit 1; fi
+    sh "$MODDIR/scripts/sla_whitelist.sh" 2>/dev/null
+    sh "$MODDIR/scripts/sla_respect.sh" 2>/dev/null
     ;;
   sync_new)
     if wait_ready; then sync_new; fi
+    sh "$MODDIR/scripts/sla_whitelist.sh" 2>/dev/null
+    sh "$MODDIR/scripts/sla_respect.sh" 2>/dev/null
     ;;
   watch)
     if wait_ready; then do_backup; watch_loop; else log "not ready"; exit 1; fi
@@ -201,6 +205,12 @@ case "$1" in
     ;;
   traffic)
     "$BUSYBOX" base64 /data/system/SlaBase.db 2>/dev/null | tr -d '\n'
+    ;;
+  showall)
+    sh "$MODDIR/scripts/sla_whitelist.sh" 2>/dev/null
+    ;;
+  align)
+    sh "$MODDIR/scripts/sla_respect.sh" 2>/dev/null
     ;;
   list) read_current | tr ',' '\n' ;;
   restore)
