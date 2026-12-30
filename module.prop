@@ -1,7 +1,7 @@
 id=netboost_all
-name=网络加速·全应用白名单
+name=链路增强·全应用白名单
 version=v1.1.0
 versionCode=11000
 author=larou
-description=开机全量同步 + inotify 事件驱动监听新装应用，自动加入网络加速白名单（cloud_networkboost_whitelist），带 WebUI 配置页。
+description=开机全量同步 + inotify 事件驱动监听新装应用，自动加入链路增强白名单（cloud_networkboost_whitelist），带 WebUI 配置页。
 updateJson=
