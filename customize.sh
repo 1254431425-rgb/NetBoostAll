@@ -4,7 +4,7 @@ SKIPUNZIP=0
 
 ui_print "==========================================="
 ui_print " NetBoost All Apps"
-ui_print " 把所有应用加入网络加速白名单"
+ui_print " 把所有应用加入链路增强白名单"
 ui_print " key: cloud_networkboost_whitelist (system)"
 ui_print "==========================================="
 
