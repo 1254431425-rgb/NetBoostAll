@@ -1,0 +1,5 @@
+seen.txt
+watch.pid
+backup/
+*.log
+.DS_Store
