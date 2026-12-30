@@ -1,104 +1,83 @@
 <!doctype html>
-<html lang="zh-CN">
-<head>
-<meta charset="utf-8">
+<html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>网络加速白名单</title>
+<title>链路增强白名单</title>
 <style>
-:root{color-scheme:light dark;--bg:#f4f7fb;--panel:#fff;--ink:#152033;--muted:#64748b;--line:#dbe3ee;--accent:#0f766e;--accent-ink:#fff;--soft:#e6f4f1;--danger:#b42318}
+:root{color-scheme:light dark;--bg:#f3f6fb;--panel:#fff;--ink:#152033;--muted:#64748b;--line:#e3e8ef;--accent:#3d7a70;--accent-ink:#fff;--soft:#e9f4f1;--danger:#b42318}
 @media (prefers-color-scheme:dark){:root{--bg:#10161e;--panel:#18212d;--ink:#edf4fb;--muted:#9aabba;--line:#2d3a49;--accent:#43c7b3;--accent-ink:#062c28;--soft:#1d3937;--danger:#ffb4ab}}
 *{box-sizing:border-box}
 body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
-main{width:min(680px,100%);margin:0 auto;padding:22px 16px 32px}
-h1{margin:0 0 18px;font-size:24px}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:14px}
+main{width:min(720px,100%);margin:0 auto;padding:22px 16px 32px}
+h1{margin:0 0 18px;font-size:26px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
 .row{display:flex;align-items:center;justify-content:space-between;gap:12px}
-.label{color:var(--muted);font-size:13px}
-.big{font-size:26px;font-weight:700;margin-top:4px}
-.pill{padding:4px 12px;border-radius:999px;font-size:13px;background:var(--soft);color:var(--accent)}
-button{min-height:42px;border:1px solid var(--line);border-radius:8px;background:transparent;color:var(--ink);padding:0 16px;font:inherit;font-weight:600;cursor:pointer}
+.label{color:var(--muted);font-size:14px}
+.big{font-size:34px;font-weight:700;margin-top:2px}
+.pill{padding:5px 14px;border-radius:999px;font-size:14px;background:var(--soft);color:var(--accent)}
+button{min-height:44px;border:1px solid var(--line);border-radius:9px;background:transparent;color:var(--ink);padding:0 16px;font:inherit;font-weight:600;cursor:pointer}
 button.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
 button.danger{color:var(--danger)}
-.btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
 #msg{min-height:22px;color:var(--muted);margin-top:12px;font-size:13px}
 #msg.err{color:var(--danger)}
-.list{max-height:360px;overflow:auto;margin-top:10px;border-top:1px solid var(--line)}
-.item{padding:8px 2px;border-bottom:1px solid var(--line);font-size:13px;word-break:break-all}
-.item:nth-child(odd){background:var(--soft)}
-</style>
-</head>
-<body>
-<main>
-  <h1>网络加速白名单</h1>
-  <div class="card">
-    <div class="row">
-      <div>
-        <div class="label">已加入白名单的应用</div>
-        <div id="entries" class="big">--</div>
-      </div>
-      <div id="watch" class="pill">--</div>
-    </div>
-    <div class="btns">
-      <button id="apply" class="primary">立即全量同步</button>
-      <button id="toggle">开启自动监听</button>
-      <button id="restore" class="danger">恢复原始值</button>
-    </div>
-    <div id="msg"></div>
-  </div>
-  <div class="card">
-    <div class="label">白名单包名（实时）</div>
-    <div id="list" class="list"></div>
-  </div>
-</main>
-<script>
-const info = JSON.parse(window.ksu.moduleInfo());
-const script = info.moduleDir + '/webui.sh';
-let seq = 0;
-function run(...args) {
-  return new Promise((resolve, reject) => {
-    const cb = '__nbExec' + (++seq);
-    const q = v => "'" + String(v).replace(/'/g, "'\\''") + "'";
-    const cmd = ['/system/bin/sh', script, ...args].map(q).join(' ');
-    const timer = setTimeout(() => { delete window[cb]; reject(new Error('命令超时')); }, 20000);
-    window[cb] = (errno, stdout, stderr) => {
-      clearTimeout(timer); delete window[cb];
-      if (Number(errno) !== 0) reject(new Error(String(stderr || stdout || ('失败 ' + errno)).trim()));
-      else resolve(String(stdout == null ? '' : stdout));
-    };
-    try { window.ksu.exec(cmd, JSON.stringify({}), cb); }
-    catch (e) { clearTimeout(timer); delete window[cb]; reject(e); }
-  });
-}
-const $ = id => document.getElementById(id);
-function msg(t, err) { $('msg').textContent = t; $('msg').className = err ? 'err' : ''; }
-async function refresh() {
-  try {
-    const st = JSON.parse(await run('status_json'));
-    $('entries').textContent = st.entries;
-    $('watch').textContent = st.watch === 'running' ? '自动监听中' : '监听已停止';
-    $('toggle').textContent = st.watch === 'running' ? '关闭自动监听' : '开启自动监听';
-    const list = (await run('list')).trim().split('\n').filter(Boolean);
-    $('list').innerHTML = list.map(p => '<div class="item">' + p + '</div>').join('');
-  } catch (e) { msg('读取失败: ' + e.message, true); }
-}
-$('apply').onclick = async () => {
-  msg('同步中…');
-  try { await run('apply'); msg('全量同步完成'); } catch (e) { msg('失败: ' + e.message, true); }
-  refresh();
-};
-$('toggle').onclick = async () => {
-  const running = $('watch').textContent.includes('中');
-  msg(running ? '正在停止监听…' : '正在启动监听…');
-  try { await run(running ? 'watch_stop' : 'watch_start'); msg(running ? '已停止' : '已启动'); }
-  catch (e) { msg('失败: ' + e.message, true); }
-  refresh();
-};
-$('restore').onclick = async () => {
-  if (!confirm('确定要恢复到模块安装前的原始白名单吗？')) return;
-  try { msg(await run('restore')); } catch (e) { msg('失败: ' + e.message, true); }
-  refresh();
-};
+.list{margin-top:12px;border-top:1px solid var(--line)}
+.item{display:grid;grid-template-columns:52px minmax(0,1fr) auto;align-items:center;gap:12px;padding:10px 2px;border-bottom:1px solid var(--line)}
+.item:last-child{border-bottom:0}
+.item img{width:52px;height:52px;border-radius:12px;object-fit:cover;background:var(--soft)}
+.name{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pkg{color:var(--muted);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.traf{display:grid;grid-template-columns:auto auto;gap:0 12px;font-size:14px;text-align:right;white-space:nowrap}
+.traf .k{color:var(--muted);text-align:left}
+.empty{padding:18px 4px;color:var(--muted)}
+.note{color:var(--muted);font-size:13px;margin-top:10px}
+</style></head><body><main>
+<h1>链路增强白名单</h1>
+<div class="card">
+<div class="row"><div><div class="label">已加入白名单的应用</div><div id="entries" class="big">--</div></div><div id="watch" class="pill">--</div></div>
+<div class="btns"><button id="apply" class="primary">立即全量同步</button><button id="toggle">开启自动监听</button><button id="restore" class="danger">恢复原始值</button></div>
+<div id="msg"></div></div>
+<div class="card"><div class="label">应用流量</div><div id="list" class="list"><div class="empty">加载中…</div></div>
+<div class="note">今日、本月、累计均来自系统统计表 SlaBase.db。系统只对它自带名单里的应用做这项统计，其余应用显示 0B。</div></div>
+</main><script>
+function parseSlaUid(buf){
+const dv=new DataView(buf.buffer,buf.byteOffset,buf.byteLength);
+const ps=dv.getUint16(16),P=ps===1?65536:ps;
+const u16=o=>dv.getUint16(o),u32=o=>dv.getUint32(o);
+function vi(o){let r=0n;for(let i=0;i<9;i++){const b=buf[o++];if(i===8){r=(r<<8n)|BigInt(b);break}r=(r<<7n)|BigInt(b&127);if(!(b&128))break}return[Number(r),o]}
+function rec(o){const[hl,h]=vi(o);const ts=[];let q=h;while(q<o+hl){const[t,n]=vi(q);ts.push(t);q=n}
+const v=[];let b=q;for(const t of ts){if(t===0){v.push(null);continue}
+if(t<=6){const s=[0,1,2,3,4,6,8][t];let x=0n;for(let k=0;k<s;k++)x|=BigInt(buf[b+s-1-k])<<BigInt(8*k);v.push(x);b+=s}
+else if(t===7){v.push(dv.getFloat64(b));b+=8}else if(t===8)v.push(0n);else if(t===9)v.push(1n);
+else{const l=(t-13)>>1;const by=buf.slice(b,b+l);b+=l;v.push(t%2?new TextDecoder().decode(by):by)}}return v}
+function walk(p,cb){const b=(p-1)*P,h=b+(p===1?100:0),t=buf[h],n=u16(h+3);
+if(t===5){for(let i=0;i<n;i++)walk(u32(b+u16(h+12+2*i)),cb);walk(u32(h+8),cb)}
+else if(t===13)for(let i=0;i<n;i++){const c=b+u16(h+8+2*i);const[,o]=vi(c);const[,o2]=vi(o);cb(rec(o2))}}
+let root=0;walk(1,r=>{if(r[0]==='table'&&r[1]==='SlaUid')root=Number(r[3])});
+const m={};if(root)walk(root,r=>{m[String(r[1])]={day:Number(r[2]),month:Number(r[3]),cur:Number(r[7])}});return m}
+function fmt(n){n=Number(n)||0;const u=['B','KB','MB','GB','TB'];let i=0;while(n>=1024&&i<u.length-1){n/=1024;i++}return (i===0?n:(n>=100?n.toFixed(0):n.toFixed(1)))+u[i]}
+function b64(s){const bin=atob(s.replace(/\s+/g,''));const a=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)a[i]=bin.charCodeAt(i);return a}
+const info=JSON.parse(window.ksu.moduleInfo());const script=info.moduleDir+'/webui.sh';let seq=0;
+function run(...args){return new Promise((res,rej)=>{const cb='__nbExec'+(++seq);const q=v=>"'"+String(v).replace(/'/g,"'\\''")+"'";
+const cmd=['/system/bin/sh',script,...args].map(q).join(' ');const tm=setTimeout(()=>{delete window[cb];rej(new Error('命令超时'))},30000);
+window[cb]=(e,so,se)=>{clearTimeout(tm);delete window[cb];if(Number(e)!==0)rej(new Error(String(se||so||('失败 '+e)).trim()));else res(String(so==null?'':so))};
+try{window.ksu.exec(cmd,JSON.stringify({}),cb)}catch(e){clearTimeout(tm);delete window[cb];rej(e)}})}
+const $=id=>document.getElementById(id);
+function msg(t,err){$('msg').textContent=t;$('msg').className=err?'err':''}
+const DEF='data:image/svg+xml;utf8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48"><rect width="48" height="48" rx="12" fill="#c9d6e2"/><rect x="12" y="14" width="24" height="5" rx="2.5" fill="#fff"/><rect x="12" y="22" width="24" height="5" rx="2.5" fill="#fff"/><rect x="12" y="30" width="16" height="5" rx="2.5" fill="#fff"/></svg>');
+function render(apps,tr){const L=$('list');L.replaceChildren();if(!apps.length){const e=document.createElement('div');e.className='empty';e.textContent='白名单为空';L.append(e);return}
+for(const a of apps){const t=tr[a.uid]||{day:0,month:0,cur:0};const r=document.createElement('div');r.className='item';
+const im=document.createElement('img');im.alt='';im.src=a.icon?'data:image/png;base64,'+a.icon:DEF;
+const m=document.createElement('div');const n=document.createElement('div');n.className='name';n.textContent=a.label;n.title=a.label;
+const p=document.createElement('div');p.className='pkg';p.textContent=a.pkg;p.title=a.pkg;m.append(n,p);
+const g=document.createElement('div');g.className='traf';
+g.innerHTML='<span class="k">今日</span><span>'+fmt(t.day)+'</span><span class="k">本月</span><span>'+fmt(t.month)+'</span><span class="k">累计</span><span>'+fmt(t.cur)+'</span>';
+r.append(im,m,g);L.append(r)}}
+async function refresh(){try{const st=JSON.parse(await run('status_json'));$('entries').textContent=st.entries;
+$('watch').textContent=st.watch==='running'?'自动监听中':'监听已停止';$('toggle').textContent=st.watch==='running'?'关闭自动监听':'开启自动监听';
+const apps=(await run('apps')).split('\n').filter(Boolean).map(l=>{const[pkg,uid,label,icon]=l.split('\t');return{pkg,uid,label:label||pkg,icon:icon||''}});
+let tr={};try{tr=parseSlaUid(b64(await run('traffic')))}catch(e){msg('流量数据读取失败，显示为 0B',true)}render(apps,tr)}catch(e){msg('读取失败: '+e.message,true)}}
+$('apply').onclick=async()=>{msg('同步中…');try{await run('apply');msg('全量同步完成')}catch(e){msg('失败: '+e.message,true)}refresh()};
+$('toggle').onclick=async()=>{const on=$('watch').textContent.includes('中');msg(on?'正在停止监听…':'正在启动监听…');try{await run(on?'watch_stop':'watch_start');msg(on?'已停止':'已启动')}catch(e){msg('失败: '+e.message,true)}refresh()};
+$('restore').onclick=async()=>{if(!confirm('确定要恢复到模块安装前的原始白名单吗？'))return;try{msg(await run('restore'))}catch(e){msg('失败: '+e.message,true)}refresh()};
 refresh();
-</script>
-</body>
-</html>
+</script></body></html>
