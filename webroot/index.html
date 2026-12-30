@@ -34,7 +34,7 @@ button.danger{color:var(--danger)}
 <h1>链路增强白名单</h1>
 <div class="card">
 <div class="row"><div><div class="label">已加入白名单的应用</div><div id="entries" class="big">--</div></div><div id="watch" class="pill">--</div></div>
-<div class="btns"><button id="apply" class="primary">立即全量同步</button><button id="toggle">开启自动监听</button><button id="restore" class="danger">恢复原始值</button></div>
+<div class="btns"><button id="apply" class="primary">立即全量同步</button><button id="align">对齐页面开关</button><button id="showall">让页面显示全部应用</button><button id="toggle">开启自动监听</button><button id="restore" class="danger">恢复原始值</button></div>
 <div id="msg"></div></div>
 <div class="card"><div class="label">应用流量</div><div id="list" class="list"><div class="empty">加载中…</div></div>
 <div class="note">今日、本月、累计均来自系统统计表 SlaBase.db。系统只对它自带名单里的应用做这项统计，其余应用显示 0B。</div></div>
@@ -79,5 +79,7 @@ let tr={};try{tr=parseSlaUid(b64(await run('traffic')))}catch(e){msg('流量数�
 $('apply').onclick=async()=>{msg('同步中…');try{await run('apply');msg('全量同步完成')}catch(e){msg('失败: '+e.message,true)}refresh()};
 $('toggle').onclick=async()=>{const on=$('watch').textContent.includes('中');msg(on?'正在停止监听…':'正在启动监听…');try{await run(on?'watch_stop':'watch_start');msg(on?'已停止':'已启动')}catch(e){msg('失败: '+e.message,true)}refresh()};
 $('restore').onclick=async()=>{if(!confirm('确定要恢复到模块安装前的原始白名单吗？'))return;try{msg(await run('restore'))}catch(e){msg('失败: '+e.message,true)}refresh()};
+$('align').onclick=async()=>{msg('正在对齐…');try{await run('align');msg('已按页面开关对齐')}catch(e){msg('失败: '+e.message,true)}refresh()};
+$('showall').onclick=async()=>{msg('正在追加应用…');try{await run('showall');msg('已把全部应用加入页面名单')}catch(e){msg('失败: '+e.message,true)}refresh()};
 refresh();
 </script></body></html>
