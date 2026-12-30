@@ -1,0 +1,20 @@
+2026-12-30 01:14:52 backup saved (): com.android.settings,com.xiaomi.market,com.tencent.start,com.tencent.start.debug,com.tencent.repidaapp,com.kugou.android,com.xiaomi.app.toolbox
+2026-12-30 01:14:52 mode=user rc=0 target=111 readback=111 len=2398
+2026-12-30 01:14:52 APPLY OK entries=111
+2026-12-30 01:14:55 restored original whitelist
+2026-12-30 01:14:59 mode=user rc=0 target=111 readback=111 len=2398
+2026-12-30 01:14:59 APPLY OK entries=111
+2026-12-30 01:38:12 mode=user rc=0 target=111 readback=111 len=2398
+2026-12-30 01:38:12 APPLY OK entries=111
+2026-12-30 01:38:12 boot sync done
+2026-12-30 01:51:08 mode=user rc=0 target=111 readback=111 len=2398
+2026-12-30 01:51:08 APPLY OK entries=111
+2026-12-30 01:51:08 boot sync done
+2026-12-30 02:02:39 mode=user rc=0 target=106 readback=106 len=2298
+2026-12-30 02:02:39 APPLY OK entries=106
+2026-12-30 02:02:39 boot sync done
+2026-12-30 02:03:18 mode=user rc=0 target=106 readback=106 len=2298
+2026-12-30 02:03:18 APPLY OK entries=106
+2026-12-30 02:03:18 boot sync done
+2026-12-30 02:22:46 watch: inotify on /data/app, resync 1800s
+2026-12-30 02:24:10 added 1 pkg(s): bin.mt.plus.canary
