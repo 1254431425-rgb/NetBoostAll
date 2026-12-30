@@ -14,7 +14,7 @@
 
 1. 用 KernelSU / Magisk 刷入 `NetBoostAll-v1.1.0.zip`
 2. 重启手机
-3. 在模块管理器里点开「链路增强·全应用白名单」进入 WebUI
+3. 在模块管理器里点开「双WIFI·全应用白名单」进入 WebUI
 
 ## 使用
 
